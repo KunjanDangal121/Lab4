@@ -14,23 +14,51 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Student[0].Name)
+                <a asp-page="./Index" asp-route-sortOrder="@Model.NameSort">
+                    Name
+                </a>
+            </th>
+            <th>
+                <a asp-page="./Index" asp-route-sortOrder="@Model.CourseCountSort">
+                    Number of Courses
+                </a>
+            </th>
+            <th>
+                <a asp-page="./Index" asp-route-sortOrder="@Model.GradeAvgSort">
+                    Avg. Grade
+                </a>
             </th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model.Student) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model.StudentSummaryList)
+        {
+            <tr>
+                <td>
+                    @item.Student.Name
+                </td>
+                <td>
+                    @item.NumberCourses
+                </td>
+                <td>
+                    @if (item.AverageGrade.HasValue)
+                    {
+                        @(item.AverageGrade.Value.ToString("F1"))
+                    }
+                    else
+                    {
+                        @("N/A")
+                    }
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@item.Student.Id"
+                          onsubmit="return confirm('Please confirm to delete student: ' + '@item.Student.Name' + '\nAll his/her academic records will be deleted too!');">
+                        <a asp-page="./Details" asp-route-id="@item.Student.Id">Details</a> |
+                        <button type="submit" class="btn btn-link p-0 m-0 border-0 text-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

@@ -19,6 +19,45 @@
         </dd>
     </dl>
 </div>
+
+<h3>Academic Records</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                <a asp-page="./Details" asp-route-id="@Model.Student.Id" asp-route-sortOrder="@Model.CourseSort">
+                    Course
+                </a>
+            </th>
+            <th>
+                <a asp-page="./Details" asp-route-id="@Model.Student.Id" asp-route-sortOrder="@Model.GradeSort">
+                    Grade
+                </a>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Student.AcademicRecords != null)
+        {
+            @foreach (var record in Model.Student.AcademicRecords)
+            {
+                <tr>
+                    <td>
+                        @record.CourseCodeNavigation.Title
+                    </td>
+                    <td>
+                        @record.Grade
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr><td colspan="2">No academic records found.</td></tr>
+        }
+    </tbody>
+</table>
+
 <div>
     <a asp-page="./Edit" asp-route-id="@Model.Student.Id">Edit</a> |
     <a asp-page="./Index">Back to List</a>
