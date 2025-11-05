@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Lab4.DataAccess;
 
@@ -12,9 +7,9 @@ namespace Lab4.Pages.AcademicRecordManagement
 {
     public class EditModel : PageModel
     {
-        private readonly Lab4.DataAccess.StudentRecordContext _context;
+        private readonly StudentRecordContext _context;
 
-        public EditModel(Lab4.DataAccess.StudentRecordContext context)
+        public EditModel(StudentRecordContext context)
         {
             _context = context;
         }
@@ -22,42 +17,66 @@ namespace Lab4.Pages.AcademicRecordManagement
         [BindProperty]
         public AcademicRecord AcademicRecord { get; set; } = default!;
 
-        public async Task<IActionResult> OnGetAsync(string id)
+        public async Task<IActionResult> OnGetAsync(string studentId, string courseCode)
         {
-            if (id == null)
+            if (studentId == null || courseCode == null)
             {
                 return NotFound();
             }
 
-            var academicrecord =  await _context.AcademicRecords.FirstOrDefaultAsync(m => m.StudentId == id);
+            var academicrecord = await _context.AcademicRecords
+                .Include(a => a.Student)
+                .Include(a => a.CourseCodeNavigation)
+                .FirstOrDefaultAsync(m => m.StudentId == studentId && m.CourseCode == courseCode);
+
             if (academicrecord == null)
             {
                 return NotFound();
             }
+
             AcademicRecord = academicrecord;
-           ViewData["CourseCode"] = new SelectList(_context.Courses, "Code", "Code");
-           ViewData["StudentId"] = new SelectList(_context.Students, "Id", "Id");
             return Page();
         }
 
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more information, see https://aka.ms/RazorPagesCRUD.
+        //
+        // This OnPostAsync fixes the 'ModelState' validation issue
+        //
         public async Task<IActionResult> OnPostAsync()
         {
+            // FIX: Clear the ModelState errors for the navigation properties.
+            // These properties are null during the POST and cause validation to fail.
+            ModelState.Remove("AcademicRecord.Student");
+            ModelState.Remove("AcademicRecord.CourseCodeNavigation");
+
+            // Now, check if the *rest* of the model is valid (i.e., the Grade)
             if (!ModelState.IsValid)
             {
+                // If it's still invalid, it's a real issue (like a bad Grade)
                 return Page();
             }
 
-            _context.Attach(AcademicRecord).State = EntityState.Modified;
+            // 1. Find the original record in the database
+            var originalRecord = await _context.AcademicRecords
+                .FirstOrDefaultAsync(a =>
+                    a.StudentId == AcademicRecord.StudentId &&
+                    a.CourseCode == AcademicRecord.CourseCode);
+
+            if (originalRecord == null)
+            {
+                return NotFound();
+            }
+
+            // 2. Apply *only* the Grade from the posted model
+            originalRecord.Grade = AcademicRecord.Grade;
 
             try
             {
+                // 3. Save the changes (EF tracker knows 'Grade' was modified)
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!AcademicRecordExists(AcademicRecord.StudentId))
+                if (!AcademicRecordExists(originalRecord.StudentId, originalRecord.CourseCode))
                 {
                     return NotFound();
                 }
@@ -70,9 +89,9 @@ namespace Lab4.Pages.AcademicRecordManagement
             return RedirectToPage("./Index");
         }
 
-        private bool AcademicRecordExists(string id)
+        private bool AcademicRecordExists(string studentId, string courseCode)
         {
-            return _context.AcademicRecords.Any(e => e.StudentId == id);
+            return _context.AcademicRecords.Any(e => e.StudentId == studentId && e.CourseCode == courseCode);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿@page 
+﻿@page "{studentId}/{courseCode}"
 @model Lab4.Pages.AcademicRecordManagement.EditModel
 
 @{
@@ -11,10 +11,16 @@
 <hr />
 <div class="row">
     <div class="col-md-4">
+
+        <p><strong>Student:</strong> @Model.AcademicRecord.StudentId - @(Model.AcademicRecord.Student?.Name ?? "N/A")</p>
+        <p><strong>Course:</strong> @Model.AcademicRecord.CourseCode - @(Model.AcademicRecord.CourseCodeNavigation?.Title ?? "N/A")</p>
+
         <form method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="AcademicRecord.CourseCode" />
+
             <input type="hidden" asp-for="AcademicRecord.StudentId" />
+            <input type="hidden" asp-for="AcademicRecord.CourseCode" />
+
             <div class="form-group">
                 <label asp-for="AcademicRecord.Grade" class="control-label"></label>
                 <input asp-for="AcademicRecord.Grade" class="form-control" />
@@ -32,5 +38,7 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

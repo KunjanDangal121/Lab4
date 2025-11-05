@@ -45,8 +45,15 @@
                     @Html.DisplayFor(modelItem => item.Grade)
                 </td>
                 <td>
-                    <a asp-page="./Edit" asp-route-studentId="@item.StudentId" asp-route-courseCode="@item.CourseCode">Edit</a> |
-                    <a asp-page="./Delete" asp-route-studentId="@item.StudentId" asp-route-courseCode="@item.CourseCode">Delete</a>
+                    <form method="post"
+                          asp-page-handler="Delete"
+                          asp-route-studentId="@item.StudentId"
+                          asp-route-courseCode="@item.CourseCode"
+                          onsubmit="return confirm('Please confirm to delete the following academic record:\n\nStudent: @item.Student.Name\nCourse: @item.CourseCodeNavigation.Title');">
+
+                        <a asp-page="./Edit" asp-route-studentId="@item.StudentId" asp-route-courseCode="@item.CourseCode">Edit</a> |
+                        <button type="submit" class="btn btn-link p-0 m-0 border-0 text-danger">Delete</button>
+                    </form>
                 </td>
             </tr>
         }

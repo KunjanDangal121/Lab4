@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc.RazorPages;
+﻿using Lab4.DataAccess;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using Lab4.DataAccess;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Collections.Generic;
 
 namespace Lab4.Pages.AcademicRecordManagement
 {
@@ -69,6 +70,26 @@ namespace Lab4.Pages.AcademicRecordManagement
             AcademicRecord = await records.ToListAsync();
         }
 
+
+
         // We will add the OnPostDeleteAsync method here in the next step
+        public async Task<IActionResult> OnPostDeleteAsync(string studentId, string courseCode)
+        {
+            if (studentId == null || courseCode == null)
+            {
+                return NotFound();
+            }
+
+            var academicRecord = await _context.AcademicRecords
+                .FirstOrDefaultAsync(m => m.StudentId == studentId && m.CourseCode == courseCode);
+
+            if (academicRecord != null)
+            {
+                _context.AcademicRecords.Remove(academicRecord);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToPage();
+        }
     }
 }
